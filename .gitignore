@@ -1,0 +1,7 @@
+﻿__pycache__/
+*.py[cod]
+.pytest_cache/
+pokemon_battle/replays/
+*.log
+*.tmp
+.env

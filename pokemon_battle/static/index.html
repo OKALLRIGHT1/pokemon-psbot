@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Live2D-Suzu · 宝可梦战术指挥台</title>
+<style>
+  :root {
+    --bg-app: #0F1117;
+    --bg-panel: #171A21;
+    --bg-card: #1E222B;
+    --bg-soft: #252A35;
+    --border: #2E3442;
+    --border-subtle: #252A36;
+    --text-primary: #F3F5F8;
+    --text-secondary: #A6AEBC;
+    --text-muted: #727B8C;
+    --accent: #38BDF8;
+    --accent-hover: #0EA5E9;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --success: #34D399;
+    --success-soft: rgba(52, 211, 153, 0.15);
+    --warning: #FBBF24;
+    --warning-soft: rgba(251, 191, 36, 0.15);
+    --danger: #F87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --violet: #A78BFA;
+    --violet-soft: rgba(167, 139, 250, 0.16);
+    --font: 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+    --mono: 'Cascadia Mono', 'Consolas', monospace;
+  }
+  [data-theme="light"] {
+    --bg-app: #F3F5F8;
+    --bg-panel: #FFFFFF;
+    --bg-card: #F8F9FB;
+    --bg-soft: #ECEFF4;
+    --border: #DCE1E9;
+    --border-subtle: #E8ECF2;
+    --text-primary: #18181B;
+    --text-secondary: #52525B;
+    --text-muted: #848B98;
+    --accent: #0A84FF;
+    --accent-hover: #0071E3;
+    --accent-soft: #EBF4FF;
+    --success: #16A34A;
+    --success-soft: #ECFDF3;
+    --warning: #D97706;
+    --warning-soft: #FFFBEB;
+    --danger: #DC2626;
+    --danger-soft: #FEF2F2;
+    --violet: #6D28D9;
+    --violet-soft: #F5F3FF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: var(--font);
+    background: var(--bg-app);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+  }
+
+  /* Top Command Bar */
+  .topbar {
+    height: 54px;
+    padding: 0 16px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 14px;
+    margin-right: 4px;
+  }
+  .pokeball-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); }
+  .dot.ok { background: var(--success); }
+  .dot.warn { background: var(--warning); }
+  .dot.err { background: var(--danger); }
+
+  .mute-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--success-soft);
+    color: var(--success);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .spacer { flex: 1; }
+
+  .btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #09111E; }
+  [data-theme="light"] .btn-primary { color: #FFFFFF; }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #FFFFFF; }
+  .btn-danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.35); background: var(--danger-soft); }
+  .btn-danger:hover { background: var(--danger); color: #FFFFFF; border-color: var(--danger); }
+  .btn-soft { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+
+  .select {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    max-width: 210px;
+    outline: none;
+  }
+
+  .seg {
+    display: inline-flex;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .seg button.active { background: var(--bg-panel); color: var(--text-primary); }
+
+  /* Main Split Workspace */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(360px, 440px);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .pane {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .pane-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .pane-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .pane-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pane-body.flush { padding: 0; overflow: hidden; }
+
+  iframe.showdown-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #FFFFFF;
+  }
+
+  /* Visual Battle Board */
+  .arena-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .mon-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mon-card.opp { border-color: rgba(248, 113, 113, 0.30); }
+  .mon-card.mine { border-color: rgba(56, 189, 248, 0.32); }
+  .mon-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .mon-side { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .mon-name { font-size: 17px; font-weight: 800; }
+  .hp-track { height: 9px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+  .hp-fill { height: 100%; border-radius: 999px; background: var(--success); transition: width 0.25s ease; }
+  .hp-fill.mid { background: var(--warning); }
+  .hp-fill.low { background: var(--danger); }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    color: var(--text-secondary);
+  }
+  .chip.accent { background: var(--accent-soft); color: var(--accent); }
+  .chip.warn { background: var(--warning-soft); color: var(--warning); }
+  .chip.danger { background: var(--danger-soft); color: var(--danger); }
+  .chip.violet { background: var(--violet-soft); color: var(--violet); }
+  .chip.ok { background: var(--success-soft); color: var(--success); }
+
+  .field-strip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .field-label { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-right: 4px; }
+
+  .roster-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .roster-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .roster-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  .roster-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--bg-soft);
+  }
+  .roster-item.fnt { opacity: 0.42; text-decoration: line-through; }
+  .roster-item.active { outline: 1px solid var(--accent); }
+
+  /* Right Tactical Brain Cards */
+  .countdown-bar {
+    background: var(--warning-soft);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .countdown-bar.show { display: flex; }
+  .countdown-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--warning); }
+
+  .metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .metric-k { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .metric-v { font-size: 20px; font-weight: 800; font-family: var(--mono); }
+
+  .cand-list { display: flex; flex-direction: column; gap: 8px; }
+  .cand-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cand-card.best {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, var(--accent-soft), var(--bg-card) 65%);
+  }
+  .cand-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cand-name { font-weight: 700; font-size: 13px; }
+  .cand-score { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); }
+  .cand-meta { font-size: 11.5px; color: var(--text-secondary); line-height: 1.45; }
+
+  .feed-list { display: flex; flex-direction: column; gap: 8px; }
+  .speech-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .speech-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-muted); }
+  .speech-text { font-size: 12.5px; line-height: 1.5; color: var(--text-primary); }
+
+  .empty-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    color: var(--text-muted);
+    padding: 28px;
+  }
+  .empty-box h3 { color: var(--text-primary); font-size: 15px; }
+  .empty-box p { font-size: 12.5px; max-width: 380px; line-height: 1.6; }
+
+  /* Ladder Login Modal */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 380px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal h3 { font-size: 15px; }
+  .field-grp { display: flex; flex-direction: column; gap: 5px; }
+  .field-grp label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+  .field-grp input, .field-grp select {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--accent);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: none;
+    z-index: 50;
+  }
+  .toast.show { display: block; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body data-theme="dark">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="pokeball-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/>
+      </svg>
+    </div>
+    宝可梦战术指挥台
+  </div>
+
+  <div class="status-badge" id="conn-badge">
+    <span class="dot" id="conn-dot"></span>
+    <span id="conn-text">未启动</span>
+  </div>
+  <span class="mute-pill">房间聊天 100% 静音 · 仅 Live2D 说话</span>
+
+  <div class="spacer"></div>
+
+  <select class="select" id="team-select" onchange="selectTeam(this.value)" title="选择出战阵容"></select>
+
+  <div class="seg" id="ladder-mode-seg" style="display:none;">
+    <button id="btn-mode-copilot" class="active" onclick="setLadderMode('copilot')">纯军师</button>
+    <button id="btn-mode-auto" onclick="setLadderMode('auto')">自动托管</button>
+  </div>
+
+  <button class="btn btn-primary" onclick="startLocal()">本地 1v1 对战</button>
+  <button class="btn" onclick="openLadderModal()">官服天梯</button>
+  <button class="btn btn-danger" id="btn-stop" onclick="stopSession()" style="display:none;">停止</button>
+  <button class="btn btn-soft" id="btn-neural" onclick="toggleNeural()" title="切换 PyTorch 神经网络 + 精算混合决策">NN 混合：开</button>
+  <button class="btn btn-soft" id="btn-commentary" onclick="toggleCommentary()">Live2D 解说：开</button>
+  <button class="btn" onclick="toggleTheme()" title="切换浅色/深色主题">主题</button>
+</header>
+
+<main class="workspace">
+  <!-- LEFT MAIN STAGE -->
+  <section class="pane">
+    <div class="pane-head">
+      <div class="pane-title">
+        <span id="stage-title">对战舞台</span>
+        <span class="chip" id="room-chip" style="display:none;"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="seg">
+          <button id="tab-embed" class="active" onclick="setLeftTab('embed')">本地对战窗口</button>
+          <button id="tab-board" onclick="setLeftTab('board')">可视化战局看板</button>
+        </div>
+        <button class="btn" style="height:27px;padding:0 9px;" onclick="openExternalShowdown()">新窗口打开</button>
+      </div>
+    </div>
+
+    <!-- Embedded Local Showdown iframe -->
+    <div class="pane-body flush" id="left-embed">
+      <div class="empty-box" id="embed-placeholder">
+        <h3>选择上方模式即可开始</h3>
+        <p>点「本地 1v1 对战」会自动静默拉起本地 Showdown 服务并在这里嵌入对战界面；点「官服天梯」可陪你在 play.pokemonshowdown.com 打天梯并由 Live2D 实时语音报点。</p>
+      </div>
+      <iframe class="showdown-frame" id="showdown-iframe" style="display:none;"></iframe>
+    </div>
+
+    <!-- Visual Tactical Battle Board -->
+    <div class="pane-body" id="left-board" style="display:none;">
+      <div class="empty-box" id="board-empty">
+        <h3>等待进入对局</h3>
+        <p>进入任意本地或官服对战房间后，这里会实时呈现敌我出战血条、强化阶数、异常状态、场地钉子、对手已露招式与反推道具情报。</p>
+      </div>
+
+      <div id="board-content" style="display:none;flex-direction:column;gap:12px;">
+        <div class="arena-grid">
+          <div class="mon-card mine">
+            <div class="mon-top">
+              <span class="mon-side">我方出战</span>
+              <span class="chip accent" id="my-hp-text">100%</span>
+            </div>
+            <div class="mon-name" id="my-name">-</div>
+            <div class="hp-track"><div class="hp-fill" id="my-hp-bar" style="width:100%"></div></div>
+            <div class="tag-row" id="my-tags"></div>
+          </div>
+
+          <div class="mon-card opp">
+            <div class="mon-top">
+              <span class="mon-side">对手出战</span>
+              <span class="chip danger" id="opp-hp-text">100%</span>
+            </div>
+            <div class="mon-name" id="opp-name">-</div>
+            <div class="hp-track"><div class="hp-fill" id="opp-hp-bar" style="width:100%"></div></div>
+            <div class="tag-row" id="opp-tags"></div>
+          </div>
+        </div>
+
+        <div class="field-strip" id="field-strip">
+          <span class="field-label">场地与钉子</span>
+          <span class="chip">标准无场地</span>
+        </div>
+
+        <div class="roster-grid">
+          <div class="roster-box">
+            <div class="roster-title">我方队伍</div>
+            <div id="my-roster" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+          <div class="roster-box">
+            <div class="roster-title">对手队伍 &amp; 反推情报雷达</div>
+            <div id="opp-roster" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT TACTICAL BRAIN & LIVE2D FEED -->
+  <aside class="pane">
+    <div class="pane-head">
+      <div class="pane-title">战术大脑 &amp; Live2D 解说</div>
+      <div class="seg">
+        <button id="rtab-brain" class="active" onclick="setRightTab('brain')">决策分析</button>
+        <button id="rtab-speech" onclick="setRightTab('speech')">解说流</button>
+        <button id="rtab-log" onclick="setRightTab('log')">日志</button>
+      </div>
+    </div>
+
+    <div class="pane-body" id="right-brain">
+      <!-- Pending Auto-Mode Countdown -->
+      <div class="countdown-bar" id="countdown-bar">
+        <div class="countdown-top">
+          <span id="countdown-label">自动托管长考中…</span>
+          <span id="countdown-sec" style="font-family:var(--mono);">5.0s</span>
+        </div>
+        <div class="hp-track"><div class="hp-fill mid" id="countdown-fill" style="width:100%"></div></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn" style="height:26px;" onclick="cancelCountdown()">取消本次</button>
+          <button class="btn btn-primary" style="height:26px;" onclick="skipCountdown()">立即执行</button>
+        </div>
+      </div>
+
+      <!-- Win Rate + Speed Line -->
+      <div class="metric-row">
+        <div class="metric-card">
+          <div class="metric-k">局势胜率评估</div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;">
+            <span class="metric-v" id="wr-val">50%</span>
+            <span class="chip" id="turn-chip">T0</span>
+          </div>
+          <svg id="wr-spark" width="100%" height="28" viewBox="0 0 160 28" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">速度线 &amp; 先手权</div>
+          <div class="metric-v" id="speed-val" style="font-size:15px;">等待对位</div>
+          <div class="tag-row" id="speed-tags"></div>
+        </div>
+      </div>
+
+      <!-- Top 4 Candidate Decisions -->
+      <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);display:flex;justify-content:space-between;">
+        <span>候选决策评分（Top 4）</span>
+        <span id="reasoning-hint" style="font-weight:500;"></span>
+      </div>
+      <div class="cand-list" id="cand-list">
+        <div class="empty-box" style="padding:18px;">
+          <p>对局开始后，这里会实时列出伤害区间、斩杀线、先读换人收益与最优推荐。</p>
+        </div>
+      </div>
+
+      <!-- Latest Live2D Commentary Preview -->
+      <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);margin-top:4px;">最近一句 Live2D 桌面播报</div>
+      <div id="latest-speech-box" class="speech-item">
+        <div class="speech-meta"><span>待机</span><span>仅桌面语音与气泡</span></div>
+        <div class="speech-text" style="color:var(--text-muted);">开局或关键回合时，她会用当前角色大模型在这里和桌面同步解说。</div>
+      </div>
+    </div>
+
+    <div class="pane-body" id="right-speech" style="display:none;">
+      <div class="feed-list" id="speech-feed"></div>
+    </div>
+
+    <div class="pane-body" id="right-log" style="display:none;">
+      <div class="feed-list" id="event-feed"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- Official Ladder Modal -->
+<div class="modal-mask" id="ladder-modal">
+  <div class="modal">
+    <h3>连接 Pokémon Showdown 官方天梯</h3>
+    <div class="field-grp">
+      <label>官服账号名（未注册测试小号可直接填名字，密码留空）</label>
+      <input id="in-ladder-user" placeholder="留空则使用插件设置里的默认账号" />
+    </div>
+    <div class="field-grp">
+      <label>密码（可选）</label>
+      <input id="in-ladder-pass" type="password" placeholder="已注册账号填写，未注册留空" />
+    </div>
+    <div class="field-grp">
+      <label>控制模式</label>
+      <select id="in-ladder-mode">
+        <option value="copilot">纯军师建议模式（绝不代点，仅语音与看板分析）</option>
+        <option value="auto">自动托管模式（5~8 秒拟人长考，网页点击即抢权）</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeLadderModal()">取消</button>
+      <button class="btn btn-primary" onclick="submitLadder()">连接官服</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let state = null;
+let leftTab = 'embed';
+let rightTab = 'brain';
+let iframeLoadedUrl = '';
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body || {})
+  });
+  const data = await res.json();
+  if (!data.ok && data.error) {
+    showToast('操作失败：' + data.error);
+  } else if (data.message) {
+    showToast(data.message);
+  }
+  if (data.state) renderState(data.state);
+  return data;
+}
+
+function startLocal() {
+  showToast('正在静默启动本地 Showdown 服务与对战大脑…');
+  api('/api/start_local', {});
+}
+function openLadderModal() { document.getElementById('ladder-modal').classList.add('show'); }
+function closeLadderModal() { document.getElementById('ladder-modal').classList.remove('show'); }
+function submitLadder() {
+  closeLadderModal();
+  showToast('正在连接官方天梯…');
+  api('/api/start_ladder', {
+    username: document.getElementById('in-ladder-user').value.trim(),
+    password: document.getElementById('in-ladder-pass').value,
+    control_mode: document.getElementById('in-ladder-mode').value
+  });
+}
+function stopSession() { api('/api/stop', {}); }
+function setLadderMode(m) { api('/api/ladder_mode', {mode: m}); }
+function selectTeam(idx) { api('/api/team', {index: parseInt(idx, 10)}); }
+function skipCountdown() { api('/api/skip_countdown', {}); }
+function cancelCountdown() { api('/api/cancel_countdown', {}); }
+function toggleCommentary() {
+  const next = !(state && state.commentary_enabled);
+  api('/api/commentary_toggle', {enabled: next});
+}
+function toggleNeural() {
+  const next = !(state && state.neural_enabled);
+  api('/api/neural_toggle', {enabled: next});
+}
+function toggleTheme() {
+  document.body.dataset.theme = document.body.dataset.theme === 'light' ? 'dark' : 'light';
+}
+function openExternalShowdown() {
+  if (state && state.mode === 'ladder') {
+    window.open('https://play.pokemonshowdown.com/', '_blank');
+  } else {
+    window.open((state && state.local_client_url) || 'http://127.0.0.1:8080/', '_blank');
+  }
+}
+
+function setLeftTab(tab) {
+  leftTab = tab;
+  document.getElementById('tab-embed').classList.toggle('active', tab === 'embed');
+  document.getElementById('tab-board').classList.toggle('active', tab === 'board');
+  document.getElementById('left-embed').style.display = tab === 'embed' ? 'flex' : 'none';
+  document.getElementById('left-board').style.display = tab === 'board' ? 'flex' : 'none';
+}
+function setRightTab(tab) {
+  rightTab = tab;
+  ['brain', 'speech', 'log'].forEach(t => {
+    document.getElementById('rtab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('right-' + t).style.display = t === tab ? 'flex' : 'none';
+  });
+}
+
+function hpClass(pct) { return pct <= 25 ? 'low' : (pct <= 55 ? 'mid' : ''); }
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderBoostsAndStatus(boosts, status, item) {
+  const chips = [];
+  if (item) chips.push(`<span class="chip accent">${esc(item)}</span>`);
+  if (status) chips.push(`<span class="chip danger">${esc(status.toUpperCase())}</span>`);
+  if (boosts) {
+    Object.entries(boosts).forEach(([k, v]) => {
+      if (v > 0) chips.push(`<span class="chip ok">+${v} ${k.toUpperCase()}</span>`);
+      else if (v < 0) chips.push(`<span class="chip warn">${v} ${k.toUpperCase()}</span>`);
+    });
+  }
+  return chips.join('') || '<span class="chip">无状态加成</span>';
+}
+
+function renderSparkline(history) {
+  const svg = document.getElementById('wr-spark');
+  if (!history || history.length < 2) {
+    svg.innerHTML = '<line x1="0" y1="14" x2="160" y2="14" stroke="var(--border)" stroke-dasharray="3 3"/>';
+    return;
+  }
+  const pts = history.map((h, i) => {
+    const x = (i / (history.length - 1)) * 160;
+    const y = 26 - (Math.max(0, Math.min(100, h.win_rate)) / 100) * 24;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  svg.innerHTML = `
+    <line x1="0" y1="14" x2="160" y2="14" stroke="var(--border)" stroke-dasharray="3 3"/>
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts}"/>
+  `;
+}
+
+function renderState(s) {
+  state = s;
+  // Connection badge
+  const dot = document.getElementById('conn-dot');
+  const txt = document.getElementById('conn-text');
+  dot.className = 'dot ' + (s.connection_state === 'connected' ? 'ok' : (s.connection_state === 'connecting' ? 'warn' : (s.connection_state === 'error' ? 'err' : '')));
+  if (s.mode === 'idle') txt.textContent = '待机中';
+  else if (s.mode === 'local') txt.textContent = `本地 1v1 · ${s.username} (${s.connection_state})`;
+  else txt.textContent = `官服天梯 · ${s.username} (${s.connection_state})`;
+
+  document.getElementById('btn-stop').style.display = s.mode === 'idle' ? 'none' : 'inline-flex';
+  const lseg = document.getElementById('ladder-mode-seg');
+  lseg.style.display = s.mode === 'ladder' ? 'inline-flex' : 'none';
+  document.getElementById('btn-mode-copilot').classList.toggle('active', s.ladder_control_mode === 'copilot');
+  document.getElementById('btn-mode-auto').classList.toggle('active', s.ladder_control_mode === 'auto');
+
+  const cbtn = document.getElementById('btn-commentary');
+  cbtn.textContent = s.commentary_enabled ? 'Live2D 解说：开' : 'Live2D 解说：关';
+  const nbtn = document.getElementById('btn-neural');
+  if (nbtn) {
+    if (!s.neural_model_ready) {
+      nbtn.textContent = 'NN 未训练';
+      nbtn.style.opacity = '0.6';
+    } else {
+      nbtn.style.opacity = '1';
+      nbtn.textContent = s.neural_enabled ? 'NN 混合：开' : 'NN 混合：关';
+    }
+  }
+
+  // Team selector
+  const sel = document.getElementById('team-select');
+  if (s.teams && sel.options.length !== s.teams.length) {
+    sel.innerHTML = s.teams.map(t => `<option value="${t.index}">${esc(t.name)}</option>`).join('');
+  }
+  if (sel.options.length > 0) sel.value = String(s.current_team_index || 0);
+
+  // Local Showdown iframe handling
+  const iframe = document.getElementById('showdown-iframe');
+  const ph = document.getElementById('embed-placeholder');
+  if (s.mode === 'local' && s.connection_state === 'connected') {
+    ph.style.display = 'none';
+    iframe.style.display = 'block';
+    if (iframeLoadedUrl !== s.local_client_url) {
+      iframeLoadedUrl = s.local_client_url;
+      iframe.src = s.local_client_url;
+    }
+  } else if (s.mode === 'ladder') {
+    if (leftTab === 'embed') setLeftTab('board');
+    ph.style.display = 'flex';
+    iframe.style.display = 'none';
+  } else {
+    ph.style.display = 'flex';
+    iframe.style.display = 'none';
+    iframeLoadedUrl = '';
+  }
+
+  const b = s.battle;
+  const rchip = document.getElementById('room-chip');
+  if (b && b.room) {
+    rchip.style.display = 'inline-flex';
+    rchip.textContent = b.room;
+  } else {
+    rchip.style.display = 'none';
+  }
+
+  // Board content
+  const bEmpty = document.getElementById('board-empty');
+  const bContent = document.getElementById('board-content');
+  if (!b) {
+    bEmpty.style.display = 'flex';
+    bContent.style.display = 'none';
+  } else {
+    bEmpty.style.display = 'none';
+    bContent.style.display = 'flex';
+    const my = b.our_active || {};
+    const opp = b.opp_active || {};
+    const myHp = my.hp_percent ?? 100;
+    const oppHp = opp.hp_percent ?? 100;
+    document.getElementById('my-name').textContent = my.name || '-';
+    document.getElementById('my-hp-text').textContent = `${myHp}%`;
+    const myBar = document.getElementById('my-hp-bar');
+    myBar.style.width = `${myHp}%`;
+    myBar.className = 'hp-fill ' + hpClass(myHp);
+    document.getElementById('my-tags').innerHTML = renderBoostsAndStatus(b.boosts?.my_active, b.status?.my_active, my.item);
+
+    document.getElementById('opp-name').textContent = opp.name || '-';
+    document.getElementById('opp-hp-text').textContent = `${oppHp}%`;
+    const oppBar = document.getElementById('opp-hp-bar');
+    oppBar.style.width = `${oppHp}%`;
+    oppBar.className = 'hp-fill ' + hpClass(oppHp);
+    const oppInf = (b.opp_inferred || {})[opp.name] || {};
+    const oppAbLabel = opp.ability_cn || oppInf.ability_cn || opp.ability || oppInf.ability || '';
+    const oppTagHtml = renderBoostsAndStatus(
+      b.boosts?.opp_active, b.status?.opp_active,
+      oppInf.is_scarf ? '确诊围巾' : (oppInf.item || '')
+    );
+    document.getElementById('opp-tags').innerHTML =
+      (oppAbLabel ? `<span class="chip accent">特性：${esc(oppAbLabel)}</span>` : '') + oppTagHtml;
+
+    // Field & Hazards
+    const fchips = [];
+    if (b.field?.weather) fchips.push(`<span class="chip accent">天气：${esc(b.field.weather)}</span>`);
+    if (b.field?.terrain) fchips.push(`<span class="chip violet">场地：${esc(b.field.terrain)}</span>`);
+    if (b.field?.trickroom) fchips.push(`<span class="chip warn">戏法空间</span>`);
+    const fmtSide = (label, sc) => {
+      const items = [];
+      if (sc?.stealthrock) items.push('隐形岩');
+      if (sc?.spikes) items.push(`撒菱×${sc.spikes}`);
+      if (sc?.toxicspikes) items.push(`毒菱×${sc.toxicspikes}`);
+      if (sc?.stickyweb) items.push('黏黏网');
+      if (sc?.tailwind) items.push('顺风');
+      return items.length ? `<span class="chip warn">${label}：${items.join(' / ')}</span>` : '';
+    };
+    const msc = fmtSide('我方场', b.my_side_conditions);
+    const osc = fmtSide('敌方场', b.opp_side_conditions);
+    if (msc) fchips.push(msc);
+    if (osc) fchips.push(osc);
+    document.getElementById('field-strip').innerHTML = '<span class="field-label">场地与钉子</span>' + (fchips.join('') || '<span class="chip">无天气 / 无场地 / 无钉子</span>');
+
+    // Rosters
+    document.getElementById('my-roster').innerHTML = (b.my_team_list || []).map(p => `
+      <div class="roster-item ${p.hp_percent <= 0 ? 'fnt' : ''} ${p.active ? 'active' : ''}">
+        <span><strong>${esc(p.name)}</strong> ${p.item ? `<span style="color:var(--text-muted);font-size:11px;">(${esc(p.item)})</span>` : ''}</span>
+        <span style="font-family:var(--mono);font-size:11.5px;">${p.hp_percent}%</span>
+      </div>
+    `).join('') || '<span style="color:var(--text-muted);font-size:12px;">等待队伍信息</span>';
+
+    const oppEntries = Object.entries(b.opp_team || {});
+    document.getElementById('opp-roster').innerHTML = oppEntries.map(([name, hp]) => {
+      const rev = (b.opp_revealed_moves || {})[name] || [];
+      const inf = (b.opp_inferred || {})[name] || {};
+      const badges = [];
+      if (inf.ability_cn || inf.ability) badges.push(`<span class="chip accent">${esc(inf.ability_cn || inf.ability)}</span>`);
+      if (inf.is_scarf) badges.push('<span class="chip danger">围巾</span>');
+      else if (inf.item) badges.push(`<span class="chip violet">${esc(inf.item)}</span>`);
+      if (inf.choice_locked_move) badges.push(`<span class="chip warn">锁:${esc(inf.choice_locked_move)}</span>`);
+      return `
+        <div class="roster-item ${hp <= 0 ? 'fnt' : ''} ${name === opp.name ? 'active' : ''}" style="flex-direction:column;align-items:stretch;gap:3px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span><strong>${esc(name)}</strong> ${badges.join(' ')}</span>
+            <span style="font-family:var(--mono);font-size:11.5px;">${hp}%</span>
+          </div>
+          ${rev.length ? `<div style="font-size:11px;color:var(--text-muted);">已露招式：${esc(rev.join(' / '))}</div>` : ''}
+        </div>
+      `;
+    }).join('') || '<span style="color:var(--text-muted);font-size:12px;">等待对手队伍</span>';
+
+    // Countdown bar
+    const cbar = document.getElementById('countdown-bar');
+    if (b.pending_action) {
+      cbar.classList.add('show');
+      document.getElementById('countdown-label').textContent = `自动托管即将执行：${b.pending_action.label}`;
+      document.getElementById('countdown-sec').textContent = `${b.pending_action.remaining_sec}s`;
+      const pct = b.pending_action.total_sec > 0 ? (b.pending_action.remaining_sec / b.pending_action.total_sec) * 100 : 0;
+      document.getElementById('countdown-fill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    } else {
+      cbar.classList.remove('show');
+    }
+
+    // Metrics
+    document.getElementById('wr-val').textContent = `${Math.round(b.win_rate ?? 50)}%`;
+    document.getElementById('turn-chip').textContent = `T${b.turn_number || 0}`;
+    renderSparkline(b.win_rate_history || []);
+
+    const spd = b.speed_summary;
+    if (spd) {
+      document.getElementById('speed-val').textContent =
+        spd.our_faster === true ? '我方先手占优' : (spd.our_faster === false ? '对手先手压制' : `我方速度 ${spd.our_speed}`);
+      const stags = [`<span class="chip">我方 ${spd.our_speed}</span>`];
+      if (spd.opp_speed) stags.push(`<span class="chip">对手 ${spd.opp_speed}</span>`);
+      if (spd.opp_ability_cn) stags.push(`<span class="chip violet">${esc(spd.opp_ability_cn)}</span>`);
+      if (spd.opp_is_scarf) stags.push('<span class="chip danger">警惕围巾</span>');
+      if (spd.trick_room) stags.push('<span class="chip warn">空间反转</span>');
+      document.getElementById('speed-tags').innerHTML = stags.join('');
+    }
+
+    // Candidates
+    const cands = b.last_eval?.top_candidates || [];
+    const clist = document.getElementById('cand-list');
+    if (cands.length) {
+      clist.innerHTML = cands.map((c, idx) => `
+        <div class="cand-card ${idx === 0 ? 'best' : ''}">
+          <div class="cand-head">
+            <span class="cand-name">${idx === 0 ? '★ ' : ''}${esc(c.name)}</span>
+            <span class="cand-score">${c.score}</span>
+          </div>
+          <div class="tag-row">
+            ${c.tag ? `<span class="chip ${idx === 0 ? 'accent' : ''}">${esc(c.tag)}</span>` : ''}
+            ${c.damage_range ? `<span class="chip">${esc(c.damage_range)}</span>` : ''}
+            ${c.ko_chance ? `<span class="chip ok">${esc(c.ko_chance)}</span>` : ''}
+            ${typeof c.neural_prob === 'number' ? `<span class="chip violet">NN ${c.neural_prob}%</span>` : ''}
+          </div>
+          <div class="cand-meta">${esc(c.desc || '')}${c.prediction_note ? ' · ' + esc(c.prediction_note) : ''}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Commentary feed
+  const cLog = s.commentary_log || [];
+  if (cLog.length) {
+    const last = cLog[cLog.length - 1];
+    document.getElementById('latest-speech-box').innerHTML = `
+      <div class="speech-meta"><span>T${last.turn} · ${esc(last.ts)}</span><span class="chip accent">${esc(last.emotion)}</span></div>
+      <div class="speech-text">${esc(last.text)}</div>
+    `;
+    document.getElementById('speech-feed').innerHTML = cLog.slice().reverse().map(item => `
+      <div class="speech-item">
+        <div class="speech-meta"><span>T${item.turn} · ${esc(item.ts)}</span><span class="chip accent">${esc(item.emotion)}</span></div>
+        <div class="speech-text">${esc(item.text)}</div>
+      </div>
+    `).join('');
+  } else {
+    document.getElementById('speech-feed').innerHTML = '<div class="empty-box"><p>还没有产生 Live2D 解说记录。</p></div>';
+  }
+
+  // Event log
+  const eLog = s.event_log || [];
+  document.getElementById('event-feed').innerHTML = eLog.slice().reverse().map(e => `
+    <div class="speech-item">
+      <div class="speech-meta"><span class="chip">${esc(e.kind)}</span><span>${esc(e.ts)}</span></div>
+      <div class="speech-text" style="font-size:12px;">${esc(e.text)}</div>
+    </div>
+  `).join('') || '<div class="empty-box"><p>暂无日志</p></div>';
+}
+
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const ws = new WebSocket(`${proto}//${location.host}/ws`);
+  ws.onmessage = (ev) => {
+    try {
+      const data = JSON.parse(ev.data);
+      if (data && !data.pong) renderState(data);
+    } catch (_) {}
+  };
+  ws.onclose = () => setTimeout(connectWS, 2000);
+}
+
+fetch('/api/state').then(r => r.json()).then(renderState).catch(() => {});
+connectWS();
+</script>
+</body>
+</html>

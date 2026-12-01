@@ -1,0 +1,170 @@
+{
+  "name": "宝可梦对战",
+  "trigger": "pokemon_battle",
+  "llm_command": "pokemon_battle",
+  "aliases": [
+    "/宝可梦",
+    "/pokemon",
+    "宝可梦对战",
+    "宝可梦天梯",
+    "宝可梦军师",
+    "宝可梦面板"
+  ],
+  "direct_command_aliases": [
+    "/宝可梦",
+    "/pokemon"
+  ],
+  "type": "react",
+  "description": "宝可梦 Showdown 双模式对战与天梯副驾驶：支持本地 1v1 同屏对战与官服天梯军师/自动托管；附带独立 WebUI 战术指挥台。Showdown 房间 100% 零聊天，所有分析与吐槽均由当前角色大模型生成并仅在 Live2D 桌面端播报。",
+  "card_summary": "本地 1v1 对战 + 官服天梯副驾驶 + 独立 WebUI 指挥台，纯大模型 Live2D 实时解说。",
+  "example_arg": "local",
+  "timeout_sec": 30,
+  "version": "1.0.0",
+  "access_control": {
+    "allow_local": true,
+    "allow_remote_qq": false,
+    "allow_qq_owner": false,
+    "allow_qq_others": false,
+    "allow_group_without_at": false
+  },
+  "settings": {
+    "status_ui_url": {
+      "type": "link",
+      "label": "宝可梦战术指挥台 WebUI",
+      "description": "点击直接打开独立 WebUI，可在网页中一键启停对战、切换纯军师/自动托管、查看胜率走势与反推情报。",
+      "default": ""
+    },
+    "status_ui_port": {
+      "type": "number",
+      "label": "WebUI 端口",
+      "description": "本机 WebUI 服务端口（默认 18790，避开 Windows 动态保留端口段；若冲突会自动顺延）。",
+      "default": 18790,
+      "min": 1024,
+      "max": 65535
+    },
+    "project_dir": {
+      "type": "path",
+      "label": "宝可梦项目目录",
+      "description": "指向包含 pokemon-showdown 与 src/battle_brain.py 的本地目录，不修改原目录脚本。",
+      "default": "D:\\Desktop\\乱七八糟\\小巧思\\宝可梦",
+      "placeholder": "D:\\Desktop\\乱七八糟\\小巧思\\宝可梦"
+    },
+    "bot_username": {
+      "type": "string",
+      "label": "本地对战机器人昵称",
+      "description": "本地 1v1 对战时她在 Showdown 用户列表里显示的名字。",
+      "default": "ren",
+      "placeholder": "ren"
+    },
+    "auto_open_browser": {
+      "type": "bool",
+      "label": "启动对战时自动打开 WebUI",
+      "description": "通过语音或聊天开启对战时，自动在默认浏览器中打开战术指挥台。",
+      "default": true
+    },
+    "commentary_enabled": {
+      "type": "bool",
+      "label": "启用 Live2D 大模型实时解说",
+      "description": "按当前激活角色人设实时点评局势与反推情报；仅在 Live2D 桌面端说话，Showdown 房间始终 100% 静音。",
+      "default": true
+    },
+    "commentary_voice_enabled": {
+      "type": "bool",
+      "label": "解说同步语音播报 (TTS)",
+      "description": "关闭后仅显示 Live2D 气泡与桌面文字记录，不发声。",
+      "default": true
+    },
+    "wait_speech_before_move": {
+      "type": "bool",
+      "label": "本地对战先说完话再出招",
+      "description": "开启后，在本地 1v1 触发 Live2D 发言的回合会等她说完台词再落子出招（带 10 秒超时保护，绝不卡死）。",
+      "default": true
+    },
+    "commentary_cooldown_sec": {
+      "type": "number",
+      "label": "普通回合解说冷却（秒）",
+      "description": "普通消耗回合的最短说话间隔；斩杀、反推抓包、首发与胜负等高优事件不受此冷却限制。",
+      "default": 12,
+      "min": 3,
+      "max": 60
+    },
+    "use_neural_policy": {
+      "type": "bool",
+      "label": "启用 PyTorch 神经网络混合决策",
+      "description": "开启后融合基于 PS 官网高分战报训练的 PyTorch 策略/价值网络与精确伤害计算；关闭则仅使用精算规则引擎。",
+      "default": true
+    },
+    "neural_policy_weight": {
+      "type": "number",
+      "label": "神经网络策略融合权重",
+      "description": "神经网络偏好对候选招式与换人评分的影响强度（建议 35~60；绝杀与免疫硬约束始终优先）。",
+      "default": 48,
+      "min": 0,
+      "max": 120
+    },
+    "ladder_username": {
+      "type": "string",
+      "label": "官服天梯账号",
+      "description": "play.pokemonshowdown.com 的账号名；未注册测试小号直接填名字即可。",
+      "default": "",
+      "placeholder": "未注册小号或已注册用户名"
+    },
+    "ladder_password": {
+      "type": "secret",
+      "label": "官服天梯密码（可选）",
+      "description": "已注册账号填写，未注册测试小号留空；仅保存在本机密钥库。",
+      "default": ""
+    },
+    "ladder_default_mode": {
+      "type": "choice",
+      "label": "官服默认控制模式",
+      "description": "copilot：纯军师建议，绝不代点；auto：带拟人长考缓冲自动托管，网页抢点即让权。",
+      "choices": [
+        "copilot",
+        "auto"
+      ],
+      "default": "copilot"
+    },
+    "ladder_delay_min_sec": {
+      "type": "number",
+      "label": "自动托管最短长考（秒）",
+      "description": "官服自动托管模式下，出招前等待的最短拟人思考秒数。",
+      "default": 5,
+      "min": 1,
+      "max": 20
+    },
+    "ladder_delay_max_sec": {
+      "type": "number",
+      "label": "自动托管最长长考（秒）",
+      "description": "官服自动托管模式下，出招前等待的最长拟人思考秒数。",
+      "default": 8,
+      "min": 2,
+      "max": 30
+    },
+    "local_server_port": {
+      "type": "number",
+      "label": "本地 Showdown 服务端端口",
+      "description": "本地 1v1 对战服务端端口，默认 8000。",
+      "default": 8000,
+      "min": 1024,
+      "max": 65535
+    },
+    "local_client_port": {
+      "type": "number",
+      "label": "本地 Showdown 客户端端口",
+      "description": "本地 1v1 网页客户端端口，默认 8080。",
+      "default": 8080,
+      "min": 1024,
+      "max": 65535
+    },
+    "commentary_model_queue": {
+      "type": "model_queue",
+      "label": "解说专用模型（可选）",
+      "description": "留空则复用主聊天默认模型；也可指定更快的低延迟模型用于实时解说。",
+      "purposes": [
+        "chat"
+      ],
+      "default": []
+    }
+  }
+}

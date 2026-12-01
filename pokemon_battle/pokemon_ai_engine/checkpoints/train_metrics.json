@@ -1,0 +1,21 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "train_samples": 20329,
+  "val_samples": 2702,
+  "unique_battles": 346,
+  "avg_rating": 1886.8,
+  "epochs": 28,
+  "elapsed_sec": 124.22,
+  "checkpoint_path": "D:\\Desktop\\live2d-suzu\\live2d-llm\\pokemon_ai_engine\\checkpoints\\policy_value_net.pt",
+  "best_val": {
+    "samples": 2702,
+    "policy_loss": 3.5008,
+    "value_loss": 0.7178,
+    "top1_acc": 0.4056,
+    "top3_acc": 0.7702,
+    "move_vs_switch_acc": 0.745,
+    "value_acc": 0.5666,
+    "value_brier": 0.2578,
+    "best_epoch": 11
+  }
+}

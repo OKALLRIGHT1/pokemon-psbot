@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pokemon-ai-engine"
+version = "0.2.0"
+description = "Hybrid Exact-Calc + Deep Learning (PyTorch Policy/Value) Pokemon Showdown Gen9 National Dex Battle AI"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "torch>=2.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
